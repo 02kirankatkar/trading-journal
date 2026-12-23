@@ -1,0 +1,1133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Journal</title>
+<style>
+:root{--bg:#071326;--card:rgba(255,255,255,.96);--text:#172033;--muted:#667085;--line:#e6eaf2;--blue:#3457d5;--blue-dark:#263fa9;--green:#07865b;--red:#d04444;--shadow:0 18px 45px rgba(0,0,0,.20)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);background:radial-gradient(ellipse at 8% 12%,rgba(57,119,230,.48),transparent 32%),radial-gradient(ellipse at 92% 18%,rgba(0,205,180,.25),transparent 29%),radial-gradient(ellipse at 76% 82%,rgba(125,87,220,.25),transparent 34%),radial-gradient(ellipse at 18% 92%,rgba(20,145,170,.17),transparent 30%),linear-gradient(135deg,#050d1b 0%,#0b1b32 43%,#111b38 72%,#08182b 100%);background-attachment:fixed;position:relative}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.19;background-image:radial-gradient(circle,rgba(255,255,255,.20) 1px,transparent 1.5px),linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px),repeating-linear-gradient(135deg,transparent 0 78px,rgba(100,160,255,.035) 79px 80px,transparent 81px 150px);background-size:26px 26px,44px 44px,44px 44px,auto;mask-image:linear-gradient(to bottom,black,transparent 92%)}
+header{background:linear-gradient(115deg,rgba(5,15,35,.96),rgba(24,49,105,.94) 58%,rgba(30,89,145,.92));color:white;padding:22px max(22px,calc((100% - 1160px)/2));box-shadow:0 10px 35px rgba(0,0,0,.28);border-bottom:1px solid rgba(255,255,255,.13);display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative;z-index:1}
+header h1{margin:0;font-size:28px;letter-spacing:-.5px}
+header p{margin:7px 0 0;color:#dce4ff;font-size:14px}
+.logout-btn{flex-shrink:0;background:linear-gradient(135deg,#ff6577,#d93650);color:#fff;border:1px solid #ffffff35;border-radius:10px;padding:11px 18px;font-size:13px;font-weight:700;box-shadow:0 5px 16px #07133345;cursor:pointer;transition:transform .2s,filter .2s}
+.logout-btn:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.rules-btn{background:linear-gradient(135deg,#16a085,#087e8b);color:#fff;border:1px solid #ffffff35;border-radius:10px;padding:11px 16px;font-size:13px;font-weight:700;box-shadow:0 5px 16px #07133345;cursor:pointer}
+.rules-list{padding-left:22px;margin:18px 0 4px}.rules-list li{padding:9px 10px;margin:7px 0;background:#f5f7ff;border:1px solid #e8ecfa;border-radius:9px;line-height:1.5}.rules-note{background:#fff8e6;border:1px solid #f5df9a;color:#795b12;border-radius:10px;padding:12px;font-size:13px;line-height:1.5;margin-top:16px}
+main{max-width:1200px;margin:30px auto;padding:0 18px;position:relative;z-index:1}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.card,.panel{background:var(--card);border:1px solid rgba(255,255,255,.72);border-radius:17px;padding:20px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.card{position:relative;overflow:hidden;isolation:isolate;min-height:112px;transition:transform .2s ease,box-shadow .2s ease;border:1px solid transparent}
+.card:hover{transform:translateY(-4px);box-shadow:0 20px 42px rgba(0,0,0,.25)}
+.card:after{content:"";position:absolute;width:112px;height:112px;border-radius:50%;right:-35px;top:-42px;z-index:-1;opacity:.24}
+.cards .card:nth-child(1){background:linear-gradient(135deg,#e6f0ff,#c9ddff);border-color:#9bbcf5}
+.cards .card:nth-child(1):after{background:#3978d8}
+.cards .card:nth-child(1) .metric{color:#174ea6}
+.cards .card:nth-child(2){background:linear-gradient(135deg,#e2f8ee,#bcebd4);border-color:#8ed7b2}
+.cards .card:nth-child(2):after{background:#15945d}
+.cards .card:nth-child(2) .metric{color:#087344}
+.cards .card:nth-child(3){background:linear-gradient(135deg,#fff5dc,#ffe3a1);border-color:#f1cf78}
+.cards .card:nth-child(3):after{background:#d99a17}
+.cards .card:nth-child(3) .metric{color:#9a6500}
+.cards .card:nth-child(4){background:linear-gradient(135deg,#f0eaff,#d9ccff);border-color:#b9a4f4}
+.cards .card:nth-child(4):after{background:#7951d3}
+.cards .card:nth-child(4) .metric{color:#5932ad}
+/* Net P&L card changes colour according to the currently displayed result */
+.cards .card.pnl-positive{background:linear-gradient(135deg,#dcfce7,#a7f3d0);border-color:#6ee7b7}
+.cards .card.pnl-positive:after{background:#059669}
+.cards .card.pnl-positive .metric,.cards .card.pnl-positive .metric-label{color:#065f46}
+.cards .card.pnl-negative{background:linear-gradient(135deg,#fee2e2,#fecaca);border-color:#fca5a5}
+.cards .card.pnl-negative:after{background:#dc2626}
+.cards .card.pnl-negative .metric,.cards .card.pnl-negative .metric-label{color:#991b1b}
+.cards .card.pnl-neutral{background:linear-gradient(135deg,#f0eaff,#d9ccff);border-color:#b9a4f4}
+.cards .card.pnl-neutral:after{background:#7951d3}
+.cards .card.pnl-neutral .metric,.cards .card.pnl-neutral .metric-label{color:#5932ad}
+.cards .metric-label{color:#344054;font-weight:750;letter-spacing:.2px}
+.cards .metric{position:relative;z-index:1}
+.metric-label{color:var(--muted);font-size:13px;font-weight:600}
+.metric{font-size:28px;font-weight:750;margin-top:9px;letter-spacing:-.6px}
+.panel{margin-bottom:20px}
+.panel h2{font-size:18px;margin:0 0 18px;letter-spacing:-.2px}
+form .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:13px;font-weight:650;color:#344054}
+input,select,textarea{width:100%;border:1px solid #c5cbd5;border-radius:9px;padding:11px 12px;font:inherit;font-size:14px;background:#e5e7eb;color:#172033;outline:none;transition:background .15s,border .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:#737b88}
+input:focus,select:focus,textarea:focus{background:#f1f3f5;border-color:#7188ed;box-shadow:0 0 0 3px #3457d51a}
+input:focus,select:focus,textarea:focus{border-color:#7188ed;box-shadow:0 0 0 3px #3457d51a}
+textarea{min-height:82px;resize:vertical}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+button{border:0;border-radius:9px;padding:11px 16px;background:linear-gradient(135deg,var(--blue),#4969e2);color:white;font-weight:650;cursor:pointer;transition:transform .15s,filter .15s;box-shadow:0 4px 10px #3457d526}
+button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button.secondary{background:#eef2ff;color:#2c459f;box-shadow:none}
+button.danger{background:#fff0ef;color:var(--red);box-shadow:none}
+button.small{padding:7px 10px;font-size:12px}
+.hint{font-size:12px;color:var(--muted)}
+#screenshotPreview{display:none;max-width:260px;max-height:170px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin-top:9px;background:#f8faff}
+.filters{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;margin-bottom:16px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{padding:13px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{background:#f7f8fc;color:#475467;font-size:12px;text-transform:uppercase;letter-spacing:.35px}
+tbody tr:hover{background:#fafbff}
+tbody tr:last-child td{border-bottom:0}
+.profit{color:var(--green);font-weight:700}
+.loss{color:var(--red);font-weight:700}
+.muted{color:var(--muted)}
+.modal{display:none;position:fixed;inset:0;background:#101828b8;backdrop-filter:blur(4px);z-index:10;align-items:center;justify-content:center;padding:18px}
+.modal-content{background:white;border-radius:18px;padding:23px;width:min(780px,100%);max-height:92vh;overflow:auto;box-shadow:0 24px 80px #0b153b45}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-head h2{margin:0}
+.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin:18px 0}
+.detail{background:#f7f8fc;padding:13px;border-radius:10px;border:1px solid #edf0f6}
+.detail b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:6px}
+#detailScreenshot{max-width:100%;max-height:65vh;display:block;margin:12px auto;border:1px solid var(--line);border-radius:10px;cursor:zoom-in}
+.screenshot-tip{text-align:center;color:var(--muted);font-size:12px;margin:5px 0 12px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}form .grid{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){header{padding:18px;align-items:flex-start}header h1{font-size:23px}header p{font-size:12px}.logout-btn{padding:9px 12px;font-size:12px}.header-actions{gap:7px}.rules-btn{padding:9px 10px;font-size:11px}.cards{grid-template-columns:1fr 1fr;gap:10px}.card{padding:15px}.metric{font-size:22px}form .grid,.detail-grid{grid-template-columns:1fr}.filters{grid-template-columns:repeat(2,1fr)}.full{grid-column:auto}.panel{padding:16px}}
+
+.motivation-bar{position:relative;z-index:3;overflow:hidden;padding:14px 18px;color:#fff;text-align:center;background:linear-gradient(100deg,#111c3d,#263f85 48%,#126b78);border-bottom:1px solid rgba(255,255,255,.18);box-shadow:0 5px 18px rgba(0,0,0,.18)}
+.motivation-label{display:inline-block;margin-right:8px;color:#ffe08a;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.motivation-quote{display:inline-block;font-size:14px;font-weight:650;letter-spacing:.15px}
+.motivation-author{margin-left:7px;color:#cbd8ff;font-size:12px;font-style:italic}
+@media(max-width:560px){.motivation-bar{padding:11px 12px}.motivation-label{display:block;margin:0 0 5px}.motivation-quote{font-size:12px}.motivation-author{display:block;margin:4px 0 0}}
+
+.forex-alert{position:relative;z-index:4;display:flex;align-items:center;gap:12px;min-height:48px;padding:9px 16px;color:#f1f5f9;background:linear-gradient(100deg,#26334f,#3e426b 55%,#59416d);border-bottom:1px solid #ffffff24;box-shadow:0 4px 16px #0003;overflow:hidden}
+.forex-alert.fx-closed{background:linear-gradient(100deg,#542c22,#843d2e 55%,#6c3b28)}
+.forex-alert.fx-impact{background:linear-gradient(100deg,#624719,#80601e 55%,#65512a)}
+.forex-alert.fx-open{background:linear-gradient(100deg,#075b45,#087b5a 55%,#126b78)}
+.forex-alert.fx-error{background:linear-gradient(100deg,#3d4654,#515d6c)}
+.forex-label{flex:0 0 auto;color:#ffe08a;font-size:10px;letter-spacing:1.1px}
+.forex-marquee{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.forex-marquee span{display:inline-block;padding-left:100%;font-size:13px;font-weight:650;animation:marketTicker 34s linear infinite}
+.forex-alert:hover .forex-marquee span{animation-play-state:paused}
+.forex-alert small{flex:0 0 auto;color:#d5deeb;font-size:10px;white-space:nowrap}
+.forex-refresh{flex:0 0 auto;padding:5px 9px;border:1px solid #ffffff44;border-radius:7px;background:#ffffff18;color:#fff;font-size:17px;cursor:pointer}
+.forex-source{flex:0 0 auto;color:#dbeafe;font-size:10px;white-space:nowrap}
+@media(max-width:650px){.forex-alert{flex-wrap:wrap;gap:7px 9px;padding:9px 11px}.forex-label{font-size:9px}.forex-marquee{order:3;flex-basis:100%}.forex-marquee span{font-size:12px}.forex-alert small{margin-left:auto}}
+
+
+/* Forex calendar popup */
+.fx-calendar{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex;align-items:center;justify-content:center;padding:24px 18px;background:rgba(8,14,30,.82);backdrop-filter:blur(5px);overflow-y:auto;isolation:isolate}
+.fx-calendar-dialog{position:relative;z-index:1;width:min(900px,100%);max-height:calc(100vh - 48px);margin:auto;overflow-y:auto;background:rgba(255,255,255,.99);border:1px solid #ffffffbd;border-radius:17px;padding:20px;box-shadow:0 24px 80px #0008}
+.fx-calendar[hidden]{display:none!important}
+.fx-calendar-close{border:0;border-radius:9px;padding:8px 12px;background:#263653;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+body.fx-modal-open{overflow:hidden}
+.fx-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.fx-calendar-head h2{font-size:18px;margin:0}
+.fx-calendar-controls{display:flex;align-items:center;gap:8px}
+.fx-calendar-controls button{padding:8px 12px}
+.fx-month-label{min-width:150px;text-align:center;font-weight:750;color:#24345a}
+.fx-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.fx-day-name{text-align:center;font-size:11px;font-weight:800;color:#667085;padding:7px 2px}
+.fx-date{min-height:76px;border:1px solid #e4e8f0;border-radius:10px;background:#f8fafc;color:#172033;padding:7px;text-align:left;box-shadow:none;display:flex;flex-direction:column;gap:5px;transition:.15s}
+.fx-date:hover{transform:translateY(-2px);border-color:#8799e8;background:#f1f4ff}
+.fx-date.empty{visibility:hidden}
+.fx-date .num{font-size:13px;font-weight:800}
+.fx-date .tag{font-size:10px;line-height:1.25;overflow-wrap:anywhere;color:#475467}
+.fx-date.weekend{background:#f0f1f4;border-color:#d9dde5}
+.fx-date.holiday{background:#fff0e8;border-color:#f3b18f}
+.fx-date.today{outline:2px solid #4969e2;outline-offset:1px}
+.fx-date.selected{box-shadow:inset 0 0 0 2px #3457d5}
+.fx-calendar-legend{display:flex;gap:14px;flex-wrap:wrap;margin:13px 0 10px;font-size:11px;color:#667085}
+.fx-legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.fx-calendar-detail{margin-top:12px;padding:12px 14px;background:#f3f5fb;border:1px solid #e4e8f3;border-radius:10px;font-size:13px;line-height:1.5;color:#344054}
+.fx-calendar-note{font-size:11px;color:#667085;margin-top:10px;line-height:1.5}
+@media(max-width:600px){.fx-calendar{padding:13px}.fx-calendar-grid{gap:3px}.fx-date{min-height:58px;padding:5px 3px;border-radius:7px}.fx-date .tag{font-size:8px}.fx-day-name{font-size:9px}.fx-month-label{min-width:120px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.forex-marquee span{animation:none;padding-left:0;white-space:normal}}
+
+@media(max-width:600px){.fx-calendar{padding:10px}.fx-calendar-dialog{max-height:calc(100dvh - 20px);padding:13px}}
+@media(min-width:601px){.fx-calendar{padding-top:24px;padding-bottom:24px}.fx-calendar-dialog{max-height:calc(100dvh - 48px)}}
+
+/* Match the Beginner Trading Rules modal appearance and behaviour */
+.fx-calendar{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex;align-items:center;justify-content:center;padding:18px;background:#101828b8;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow:hidden;isolation:isolate}
+.fx-calendar[hidden]{display:none!important}
+.fx-calendar-dialog{position:relative;z-index:1;background:#fff;border-radius:18px;padding:23px;width:min(780px,100%);max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 24px 80px #0b153b45;border:0;margin:auto}
+.fx-calendar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:nowrap}
+.fx-calendar-head h2{margin:0;font-size:23px;color:#172033;letter-spacing:-.2px}
+.fx-calendar-close{flex:0 0 auto;padding:9px 15px!important;background:#eef2ff!important;color:#2c459f!important;border-radius:9px!important;box-shadow:none!important}
+.fx-calendar-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.fx-calendar-controls button{padding:8px 12px}
+.fx-calendar-grid{gap:6px}
+.fx-date{min-height:68px}
+@media(max-width:600px){.fx-calendar{padding:12px}.fx-calendar-dialog{width:100%;max-height:94dvh;padding:16px;border-radius:15px}.fx-calendar-head h2{font-size:19px}.fx-calendar-controls{gap:6px}.fx-month-label{min-width:115px;font-size:13px}.fx-date{min-height:56px;padding:5px 3px}.fx-date .tag{font-size:8px}}
+
+</style>
+</head>
+<body>
+
+
+<div class="forex-alert" id="forexAlert" role="status" aria-live="polite">
+  <strong class="forex-label">FOREX HOLIDAY UPDATE</strong>
+  <div class="forex-marquee"><span id="forexHolidayMessage">Checking live major-country holiday calendars...</span></div>
+  <small id="forexLastChecked">Connecting</small>
+  <button type="button" id="refreshForexStatus" class="forex-refresh" title="Refresh live Forex holiday calendar">↻</button>
+  <a class="forex-source" href="https://date.nager.at/" target="_blank" rel="noopener noreferrer">Holiday data source</a>
+</div>
+
+<div class="motivation-bar" role="status" aria-live="polite">
+  <span class="motivation-label">Daily Trading Mindset</span>
+  <span class="motivation-quote" id="dailyMotivation">Discipline is the bridge between goals and achievement.</span>
+  <span class="motivation-author" id="dailyMotivationAuthor">— Jim Rohn</span>
+</div>
+
+<header>
+<div>
+<h1>Trading Journal</h1>
+<p>Track your trades, performance and screenshots.</p>
+</div>
+<div class="header-actions">
+<button type="button" class="rules-btn" id="toggleForexCalendarButton" aria-controls="forexCalendarSection" aria-expanded="false">📅 Open Forex Calendar</button>
+<button type="button" class="rules-btn" id="openRulesButton">📘 Beginner Trading Rules</button>
+<button type="button" class="logout-btn" id="logoutButton">↪ Logout</button>
+</div>
+</header>
+
+<main>
+<section class="cards">
+<div class="card"><div class="metric-label">Total Trades</div><div class="metric" id="totalTrades">0</div></div>
+<div class="card"><div class="metric-label">Winning Trades</div><div class="metric" id="winningTrades">0</div></div>
+<div class="card"><div class="metric-label">Win Rate</div><div class="metric" id="winRate">0%</div></div>
+<div class="card"><div class="metric-label">Net P&amp;L</div><div class="metric" id="netPnl">0.00</div></div>
+</section>
+
+<section class="fx-calendar" id="forexCalendarSection" aria-label="Forex holiday calendar" aria-modal="true" role="dialog" hidden>
+ <div class="fx-calendar-dialog">
+  <div class="fx-calendar-head">
+    <h2>📅 Forex Holiday Calendar</h2>
+    <button type="button" class="secondary fx-calendar-close" id="fxCalendarClose" aria-label="Close calendar">Close</button>
+  </div>
+  <div class="fx-calendar-controls">
+    <button type="button" class="secondary" id="fxPrevMonth" aria-label="Previous month">‹</button>
+    <span class="fx-month-label" id="fxMonthLabel">Loading calendar...</span>
+    <button type="button" class="secondary" id="fxNextMonth" aria-label="Next month">›</button>
+    <button type="button" class="secondary" id="fxTodayButton">Today</button>
+  </div>
+  <div class="fx-calendar-grid" id="fxCalendarGrid" aria-live="polite"></div>
+  <div class="fx-calendar-legend">
+    <span><i class="fx-legend-dot" style="background:#3457d5"></i>Today</span>
+    <span><i class="fx-legend-dot" style="background:#f3a17a"></i>Public holiday (session impact)</span>
+    <span><i class="fx-legend-dot" style="background:#c8cdd6"></i>Weekend</span>
+  </div>
+  <div class="fx-calendar-detail" id="fxCalendarDetail">Select a date to view holiday information.</div>
+  <div class="fx-calendar-note">Calendar shows public holidays in the major financial centres checked by this app. A country holiday may reduce liquidity in that currency/session; it does not necessarily close the entire Forex market. Confirm actual trading hours with your broker.</div>
+ </div>
+</section>
+
+<section class="panel">
+<h2 id="formTitle">Add New Trade</h2>
+<form id="tradeForm">
+<input type="hidden" id="tradeId">
+<div class="grid">
+
+<div class="field">
+<label for="tradeDate">Trade Date *</label>
+<input id="tradeDate" type="date" required>
+</div>
+
+<div class="field">
+<label for="symbol">Symbol *</label>
+<select id="symbol" required>
+<option value="">Select symbol</option>
+<optgroup label="Indian Indices">
+<option>NIFTY 50</option><option>BANKNIFTY</option><option>FINNIFTY</option><option>MIDCPNIFTY</option><option>SENSEX</option>
+</optgroup>
+<optgroup label="Indian Stocks">
+<option>RELIANCE</option><option>HDFCBANK</option><option>ICICIBANK</option><option>INFY</option><option>TCS</option><option>SBIN</option><option>ITC</option><option>AXISBANK</option><option>LT</option><option>BHARTIARTL</option>
+</optgroup>
+<optgroup label="Forex / Metals">
+<option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>AUDUSD</option><option>USDCAD</option><option>XAUUSD</option><option>XAGUSD</option>
+</optgroup>
+<optgroup label="Crypto">
+<option>BTCUSD</option><option>ETHUSD</option><option>BNBUSD</option><option>SOLUSD</option>
+</optgroup>
+</select>
+</div>
+
+<div class="field">
+<label for="tradeType">Trade Type *</label>
+<select id="tradeType" required><option value="BUY">BUY</option><option value="SELL">SELL</option></select>
+</div>
+
+<div class="field">
+<label for="quantity">Quantity *</label>
+<input id="quantity" type="number" min="0.01" step="any" placeholder="e.g. 0.05" required>
+</div>
+
+<div class="field">
+<label for="entryPrice">Entry Price *</label>
+<input id="entryPrice" type="number" min="0" step="any" required>
+</div>
+
+<div class="field">
+<label for="exitPrice">Exit Price *</label>
+<input id="exitPrice" type="number" min="0" step="any" required>
+</div>
+
+<div class="field">
+<label for="strategy">Strategy</label>
+<input id="strategy" placeholder="e.g. Breakout">
+</div>
+
+<div class="field full">
+<label for="notes">Notes</label>
+<textarea id="notes" placeholder="Trade observations..."></textarea>
+</div>
+
+<div class="field full">
+<label for="screenshot">Trade Screenshot</label>
+<input id="screenshot" type="file" accept="image/*">
+<span class="hint">Select an image up to 10 MB. It is saved in this browser on this device.</span>
+<img id="screenshotPreview" alt="Screenshot preview">
+<button type="button" class="secondary small" id="removeScreenshot" style="display:none;width:max-content">Remove screenshot</button>
+</div>
+
+</div>
+<div class="actions">
+<button type="submit" id="saveButton">Save Trade</button>
+<button type="button" class="secondary" id="cancelEdit" style="display:none">Cancel Edit</button>
+</div>
+</form>
+</section>
+
+<section class="panel">
+<h2>Trade History</h2>
+<div class="filters">
+<div class="field"><label>From Date</label><input type="date" id="filterFrom"></div>
+<div class="field"><label>To Date</label><input type="date" id="filterTo"></div>
+<div class="field"><label>Symbol</label><select id="filterSymbol"><option value="">All symbols</option></select></div>
+<div class="field"><label>Trade Type</label><select id="filterType"><option value="">All</option><option>BUY</option><option>SELL</option></select></div>
+<div class="field"><label>Result</label><select id="filterResult"><option value="">All</option><option value="profit">Profit</option><option value="loss">Loss</option><option value="breakeven">Breakeven</option></select></div>
+<div class="field"><label>Strategy</label><input id="filterStrategy" placeholder="Search strategy"></div>
+</div>
+
+<div class="actions" style="margin:0 0 12px">
+<button type="button" class="secondary" id="clearFilters">Clear Filters</button>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Date</th><th>Symbol</th><th>Type</th><th>Qty</th><th>Entry</th><th>Exit</th><th>P&amp;L</th><th>Screenshot</th><th>Actions</th></tr>
+</thead>
+<tbody id="tradeTable"><tr><td colspan="9" class="muted">No trades added yet.</td></tr></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<div class="modal" id="detailsModal">
+<div class="modal-content">
+<div class="modal-head">
+<h2>Trade Details</h2>
+<button class="secondary" type="button" id="closeModal">Close</button>
+</div>
+<div id="tradeDetails"></div>
+<img id="detailScreenshot" alt="Trade screenshot" title="Click to open the full-size screenshot in a new tab" style="display:none">
+<p class="screenshot-tip" id="screenshotTip" style="display:none">Click the screenshot to open the original image in a new tab.</p>
+<p id="noScreenshot" class="muted" style="display:none;text-align:center">No screenshot saved for this trade.</p>
+</div>
+</div>
+
+<div class="modal" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h2 id="rulesTitle">Beginner Trading Rules</h2>
+      <button class="secondary" type="button" id="closeRulesButton">Close</button>
+    </div>
+    <p class="muted">Build good habits before focusing on profits. Follow these basic rules consistently.</p>
+    <ol class="rules-list">
+      <li><strong>Always use a stop-loss.</strong> Decide your exit level before entering a trade.</li>
+      <li><strong>Protect your capital.</strong> Risk only a small, predefined amount on each trade.</li>
+      <li><strong>Trade with a plan.</strong> Define your entry, target, stop-loss and reason for the trade.</li>
+      <li><strong>Never trade with borrowed money.</strong> Use only money you can afford to lose.</li>
+      <li><strong>Avoid overtrading.</strong> Do not take trades just because the market is moving.</li>
+      <li><strong>Do not chase losses.</strong> Never increase risk to recover money after a losing trade.</li>
+      <li><strong>Control your emotions.</strong> Avoid fear-based and excitement-based decisions.</li>
+      <li><strong>Use a sensible risk-to-reward plan.</strong> Check whether the potential reward justifies the risk.</li>
+      <li><strong>Learn one strategy properly.</strong> Practise and review it before changing strategies frequently.</li>
+      <li><strong>Maintain your trading journal.</strong> Record every trade and review both winning and losing decisions.</li>
+    </ol>
+    <div class="rules-note"><strong>Important:</strong> These are general educational guidelines, not a guarantee of profit or personalized financial advice. Trading involves risk, including the possible loss of your capital.</div>
+  </div>
+</div>
+
+<script>
+const dailyMotivationalThoughts = [
+    { quote: "Discipline is the bridge between goals and achievement.", author: "Jim Rohn" },
+    { quote: "The goal is not to trade more. The goal is to trade better.", author: "Trading Mindset" },
+    { quote: "Protect your capital first; profits come second.", author: "Trading Principle" },
+    { quote: "A good trader follows the plan, not the emotion.", author: "Trading Mindset" },
+    { quote: "Be patient. Not every market move is your opportunity.", author: "Trading Principle" },
+    { quote: "Consistency is built one disciplined decision at a time.", author: "Trading Mindset" },
+    { quote: "Accept small losses. Never let a small loss become a big one.", author: "Trading Principle" },
+    { quote: "Your best trade may be the one you choose not to take.", author: "Trading Mindset" },
+    { quote: "Focus on process, and let the results take care of themselves.", author: "Trading Principle" },
+    { quote: "The market rewards patience more often than impatience.", author: "Trading Mindset" },
+    { quote: "Plan the trade and trade the plan.", author: "Trading Principle" },
+    { quote: "One trade does not define you. Your discipline does.", author: "Trading Mindset" },
+    { quote: "Never risk what you cannot afford to lose.", author: "Risk Management" },
+    { quote: "Learn from every trade, whether it wins or loses.", author: "Trading Mindset" },
+    { quote: "Avoid revenge trading. Step away and reset your mind.", author: "Trading Principle" },
+    { quote: "Patience is a position too.", author: "Trading Mindset" },
+    { quote: "Small, controlled risks keep you in the game.", author: "Risk Management" },
+    { quote: "Do not chase the market. Wait for your setup.", author: "Trading Principle" },
+    { quote: "A losing day is temporary; a broken risk rule can be costly.", author: "Risk Management" },
+    { quote: "Success in trading comes from preparation, patience and practice.", author: "Trading Mindset" },
+    { quote: "Trade what you see, not what you hope will happen.", author: "Trading Principle" },
+    { quote: "Keep your ego out of the market and your rules in front of you.", author: "Trading Mindset" },
+    { quote: "Capital preservation gives your strategy time to work.", author: "Risk Management" },
+    { quote: "Wait for confirmation. There is no prize for being first.", author: "Trading Principle" },
+    { quote: "Review your mistakes without judging yourself.", author: "Trading Mindset" },
+    { quote: "Confidence comes from preparation, not prediction.", author: "Trading Mindset" },
+    { quote: "Do not measure a day by profit alone; measure it by execution.", author: "Trading Principle" },
+    { quote: "Be consistent with your rules, especially when emotions rise.", author: "Trading Mindset" },
+    { quote: "The market will be here tomorrow. Protect your peace today.", author: "Trading Mindset" },
+    { quote: "A strong trading journal turns experience into improvement.", author: "Trading Principle" },
+    { quote: "Stay humble after a win and focused after a loss.", author: "Trading Mindset" }
+];
+
+function showDailyMotivation() {
+    const now = new Date();
+    const startOfYear = new Date(now.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+    const thought = dailyMotivationalThoughts[(dayOfYear - 1) % dailyMotivationalThoughts.length];
+    const quoteElement = document.getElementById("dailyMotivation");
+    const authorElement = document.getElementById("dailyMotivationAuthor");
+    if (quoteElement && authorElement) {
+        quoteElement.textContent = '"' + thought.quote + '"';
+        authorElement.textContent = "— " + thought.author;
+    }
+}
+
+showDailyMotivation();
+
+
+/* FOREX HOLIDAY / SESSION IMPACT CHECK
+   Forex is decentralized: a bank holiday in one country usually reduces that
+   region's liquidity; it does NOT automatically close the entire FX market.
+   Nager.Date supplies public-holiday dates. Broker-specific hours remain decisive. */
+function indiaCalendarDate(offsetDays=0){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+  const d=new Date(Date.UTC(Number(v.year),Number(v.month)-1,Number(v.day)+offsetDays));
+  return {year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()};
+}
+const FOREX_HOLIDAY_COUNTRIES=[
+  {code:"US",name:"United States",currencies:"USD",session:"New York"},
+  {code:"GB",name:"United Kingdom",currencies:"GBP",session:"London"},
+  {code:"DE",name:"Germany",currencies:"EUR",session:"European"},
+  {code:"FR",name:"France",currencies:"EUR",session:"European"},
+  {code:"CH",name:"Switzerland",currencies:"CHF",session:"Swiss"},
+  {code:"JP",name:"Japan",currencies:"JPY",session:"Tokyo"},
+  {code:"AU",name:"Australia",currencies:"AUD",session:"Sydney"},
+  {code:"NZ",name:"New Zealand",currencies:"NZD",session:"Wellington"},
+  {code:"CN",name:"China",currencies:"CNY",session:"China"}
+];
+function forexDateKey(d){return `${d.year}-${String(d.month).padStart(2,"0")}-${String(d.day).padStart(2,"0")}`;}
+function forexWeekday(d){return new Date(Date.UTC(d.year,d.month-1,d.day)).getUTCDay();}
+function forexDisplayDate(d){return new Intl.DateTimeFormat("en-IN",{timeZone:"UTC",weekday:"short",day:"2-digit",month:"short"}).format(new Date(Date.UTC(d.year,d.month-1,d.day)));}
+async function fetchForexCountryYear(country,year){
+  const api=`https://date.nager.at/api/v3/PublicHolidays/${year}/${country.code}`;
+  const urls=[api,"https://api.allorigins.win/raw?url="+encodeURIComponent(api)];
+  let lastError;
+  for(const url of urls){
+    try{
+      const r=await fetch(url,{cache:"no-store",headers:{Accept:"application/json"},signal:AbortSignal.timeout(10000)});
+      if(!r.ok)throw new Error(`HTTP ${r.status}`);
+      const data=await r.json();
+      if(!Array.isArray(data))throw new Error("Invalid holiday response");
+      return data.map(x=>({date:x.date,name:x.localName||x.name||"Public holiday",country:country.name,currencies:country.currencies,session:country.session}));
+    }catch(e){lastError=e;}
+  }
+  throw lastError||new Error("Holiday calendar unavailable");
+}
+async function getForexHolidayCalendar(today,tomorrow){
+  const years=[...new Set([today.year,tomorrow.year])];
+  const requests=[];
+  for(const c of FOREX_HOLIDAY_COUNTRIES)for(const y of years)requests.push(fetchForexCountryYear(c,y));
+  const results=await Promise.allSettled(requests);
+  const good=results.filter(x=>x.status==="fulfilled").flatMap(x=>x.value);
+  const failed=results.filter(x=>x.status==="rejected").length;
+  if(!good.length)throw new Error("No major-country holiday calendars could be verified");
+  return {holidays:good,failed,total:requests.length};
+}
+function forexDaySummary(day,holidays){
+  const key=forexDateKey(day),wd=forexWeekday(day);
+  if(wd===6)return {kind:"closed",text:"WEEKEND — Forex market is normally closed on Saturday."};
+  if(wd===0)return {kind:"closed",text:"WEEKEND — Forex market normally reopens Sunday evening (New York time); exact time depends on broker."};
+  const found=holidays.filter(h=>h.date===key);
+  if(!found.length)return {kind:"open",text:"No public holiday found in the checked major financial centres. Forex is normally scheduled to trade on weekdays; confirm broker hours."};
+  const names=found.map(h=>`${h.country}: ${h.name} (${h.currencies}, ${h.session} session)`).join("; ");
+  const christmasOrNewYear=found.some(h=>["Christmas Day","New Year's Day"].includes(h.name)||/Christmas Day|New Year's Day/i.test(h.name));
+  return {kind:christmasOrNewYear?"impact":"impact",text:`HOLIDAY / LOWER-LIQUIDITY ALERT — ${names}. This usually affects the listed currency/session; it does not by itself prove all Forex trading is closed. Check broker hours.`};
+}
+async function refreshForexHolidayStatus(){
+  const bar=document.getElementById("forexAlert"),msg=document.getElementById("forexHolidayMessage"),stamp=document.getElementById("forexLastChecked"),btn=document.getElementById("refreshForexStatus");
+  btn.disabled=true;msg.textContent="Checking live US, UK, Europe, Japan, Australia, New Zealand and China holiday calendars...";stamp.textContent="Please wait";bar.classList.remove("fx-closed","fx-impact","fx-open","fx-error");
+  try{
+    const today=indiaCalendarDate(0),tomorrow=indiaCalendarDate(1);
+    const result=await getForexHolidayCalendar(today,tomorrow);
+    const a=forexDaySummary(today,result.holidays),b=forexDaySummary(tomorrow,result.holidays);
+    msg.textContent=`TODAY (${forexDisplayDate(today)}): ${a.text}  •  TOMORROW (${forexDisplayDate(tomorrow)}): ${b.text}  •  Calendar coverage: ${result.total-result.failed}/${result.total} country-year checks succeeded.`;
+    if(a.kind==="closed")bar.classList.add("fx-closed");else if(a.kind==="impact"||b.kind==="impact")bar.classList.add("fx-impact");else bar.classList.add("fx-open");
+    const time=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}).format(new Date());
+    stamp.textContent=`Checked ${time} IST`;
+  }catch(e){
+    console.warn("Forex holiday check failed:",e);bar.classList.add("fx-error");
+    msg.textContent="UNVERIFIED: live Forex holiday calendar could not be loaded. No market-closed claim is being made. Please check your broker's holiday/trading-hours notice.";
+    stamp.textContent="Live check failed";
+  }finally{btn.disabled=false;}
+}
+document.getElementById("refreshForexStatus").addEventListener("click",refreshForexHolidayStatus);
+refreshForexHolidayStatus();
+setInterval(refreshForexHolidayStatus,60*60*1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshForexHolidayStatus();});
+
+/* INTERACTIVE FOREX CALENDAR: public-holiday markers for each month. */
+let fxCalendarMonth=new Date();
+fxCalendarMonth=new Date(fxCalendarMonth.getFullYear(),fxCalendarMonth.getMonth(),1);
+let fxSelectedDate=new Date();
+let fxCalendarHolidays=[];
+let fxCalendarLoadedYear=null;
+let fxCalendarLoadingYear=null;
+const fxMonthCache=new Map();
+const fxMonthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function fxDateKeyFromParts(y,m,d){return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;}
+function fxTodayKey(){const d=indiaCalendarDate(0);return fxDateKeyFromParts(d.year,d.month,d.day);}
+function fxSelectedKey(){return fxDateKeyFromParts(fxSelectedDate.getFullYear(),fxSelectedDate.getMonth()+1,fxSelectedDate.getDate());}
+async function loadForexCalendarYear(year){
+  if(fxMonthCache.has(year))return fxMonthCache.get(year);
+  if(fxCalendarLoadingYear===year){while(fxCalendarLoadingYear===year)await new Promise(r=>setTimeout(r,100));if(fxMonthCache.has(year))return fxMonthCache.get(year);}
+  fxCalendarLoadingYear=year;
+  try{
+    const jobs=FOREX_HOLIDAY_COUNTRIES.map(c=>fetchForexCountryYear(c,year));
+    const settled=await Promise.allSettled(jobs);
+    const holidays=settled.filter(x=>x.status==="fulfilled").flatMap(x=>x.value);
+    const failed=settled.filter(x=>x.status==="rejected").length;
+    if(!holidays.length)throw new Error("Could not verify any holiday calendars for this year.");
+    const result={holidays,failed,total:jobs.length};fxMonthCache.set(year,result);return result;
+  }finally{fxCalendarLoadingYear=null;}
+}
+function renderForexCalendar(){
+  const year=fxCalendarMonth.getFullYear(),month=fxCalendarMonth.getMonth();
+  document.getElementById("fxMonthLabel").textContent=`${fxMonthNames[month]} ${year}`;
+  const grid=document.getElementById("fxCalendarGrid");grid.innerHTML="";
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(day=>{const el=document.createElement("div");el.className="fx-day-name";el.textContent=day;grid.appendChild(el);});
+  const firstDay=new Date(year,month,1).getDay(),daysInMonth=new Date(year,month+1,0).getDate();
+  for(let i=0;i<firstDay;i++){const blank=document.createElement("div");blank.className="fx-date empty";grid.appendChild(blank);}
+  const todayKey=fxTodayKey(),selectedKey=fxSelectedKey();
+  for(let day=1;day<=daysInMonth;day++){
+    const key=fxDateKeyFromParts(year,month+1,day),weekday=new Date(year,month,day).getDay();
+    const dayHolidays=fxCalendarHolidays.filter(h=>h.date===key);
+    const button=document.createElement("button");button.type="button";button.className="fx-date";
+    if(weekday===0||weekday===6)button.classList.add("weekend");
+    if(dayHolidays.length)button.classList.add("holiday");
+    if(key===todayKey)button.classList.add("today");
+    if(key===selectedKey)button.classList.add("selected");
+    const num=document.createElement("span");num.className="num";num.textContent=day;button.appendChild(num);
+    if(dayHolidays.length){const tag=document.createElement("span");tag.className="tag";tag.textContent=dayHolidays.length===1?dayHolidays[0].country: `${dayHolidays.length} holidays`;button.appendChild(tag);}
+    else if(weekday===0||weekday===6){const tag=document.createElement("span");tag.className="tag";tag.textContent="Weekend";button.appendChild(tag);}
+    button.addEventListener("click",()=>{fxSelectedDate=new Date(year,month,day);renderForexCalendar();showForexCalendarDetail(key);});
+    grid.appendChild(button);
+  }
+  showForexCalendarDetail(selectedKey);
+}
+function showForexCalendarDetail(key){
+  const box=document.getElementById("fxCalendarDetail");
+  const holidays=fxCalendarHolidays.filter(h=>h.date===key);
+  const [year,month,day]=key.split("-").map(Number);
+  const label=new Intl.DateTimeFormat("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date(year,month-1,day));
+  const weekday=new Date(year,month-1,day).getDay();
+  if(holidays.length){box.innerHTML=`<strong>${label}</strong><br>${holidays.map(h=>`${escapeCalendarText(h.country)}: ${escapeCalendarText(h.name)} — ${h.currencies} / ${h.session} session`).join("<br>")}<br><span class="muted">Possible regional liquidity impact. This is not confirmation that all Forex trading is closed.</span>`;}
+  else if(weekday===0||weekday===6){box.innerHTML=`<strong>${label}</strong><br>Weekend. Retail Forex is normally closed, but exact weekly opening and closing times depend on your broker.`;}
+  else{box.innerHTML=`<strong>${label}</strong><br>No public holiday found in the checked major financial centres for this date. Check your broker for trading hours and special closures.`;}
+}
+function escapeCalendarText(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function refreshForexCalendar(){
+  const year=fxCalendarMonth.getFullYear(),box=document.getElementById("fxCalendarDetail");
+  box.textContent=`Loading public holiday calendar for ${year}...`;
+  try{const result=await loadForexCalendarYear(year);fxCalendarHolidays=result.holidays;fxCalendarLoadedYear=year;renderForexCalendar();}
+  catch(e){console.warn("Forex calendar load failed",e);fxCalendarHolidays=[];renderForexCalendar();box.textContent=`Unable to verify the live holiday calendar for ${year}. Please check the relevant country's official holiday calendar and your broker's schedule.`;}
+}
+document.getElementById("fxPrevMonth").addEventListener("click",()=>{fxCalendarMonth=new Date(fxCalendarMonth.getFullYear(),fxCalendarMonth.getMonth()-1,1);refreshForexCalendar();});
+document.getElementById("fxNextMonth").addEventListener("click",()=>{fxCalendarMonth=new Date(fxCalendarMonth.getFullYear(),fxCalendarMonth.getMonth()+1,1);refreshForexCalendar();});
+document.getElementById("fxTodayButton").addEventListener("click",()=>{const d=new Date();fxCalendarMonth=new Date(d.getFullYear(),d.getMonth(),1);fxSelectedDate=d;refreshForexCalendar();});
+refreshForexCalendar();
+
+/* Open/close the Forex calendar as a centered popup on the same page. */
+const forexCalendarSection=document.getElementById("forexCalendarSection");
+const toggleForexCalendarButton=document.getElementById("toggleForexCalendarButton");
+const fxCalendarClose=document.getElementById("fxCalendarClose");
+function closeForexCalendarPopup(){
+  forexCalendarSection.hidden=true;
+  document.body.classList.remove("fx-modal-open");
+  toggleForexCalendarButton.setAttribute("aria-expanded","false");
+}
+toggleForexCalendarButton.addEventListener("click",()=>{
+  forexCalendarSection.hidden=false;
+  document.body.classList.add("fx-modal-open");
+  toggleForexCalendarButton.setAttribute("aria-expanded","true");
+  fxCalendarClose.focus();
+});
+fxCalendarClose.addEventListener("click",closeForexCalendarPopup);
+forexCalendarSection.addEventListener("click",event=>{if(event.target===forexCalendarSection)closeForexCalendarPopup();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!forexCalendarSection.hidden)closeForexCalendarPopup();});
+
+const STORAGE_KEY = "tradingTrades";
+
+/* LOGOUT FUNCTION */
+function logout() {
+    const confirmed = window.confirm("Are you sure you want to logout?");
+    if (!confirmed) return;
+
+    try {
+        sessionStorage.removeItem("isLoggedIn");
+        localStorage.removeItem("isLoggedIn");
+    } catch (error) {
+        console.error("Could not clear login session:", error);
+    }
+
+    window.location.replace(new URL("./login.html", window.location.href).href);
+}
+
+const DB_NAME = "TradingJournalDB";
+const STORE_NAME = "screenshots";
+let selectedScreenshot = null;
+let removeExistingScreenshot = false;
+let currentViewedTrade = null;
+let dbPromise = null;
+
+const $ = id => document.getElementById(id);
+
+const getTrades = () => {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch (e) {
+        console.error("Could not read trades:", e);
+        return [];
+    }
+};
+
+const saveTrades = trades => localStorage.setItem(STORAGE_KEY, JSON.stringify(trades));
+
+const pnlFor = t => (
+    (t.tradeType === "BUY"
+        ? Number(t.exitPrice) - Number(t.entryPrice)
+        : Number(t.entryPrice) - Number(t.exitPrice)
+    ) * Number(t.quantity)
+);
+
+const money = n => Number(n).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
+function openDB() {
+    if (dbPromise) return dbPromise;
+
+    dbPromise = new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+            reject(new Error("This browser does not support IndexedDB."));
+            return;
+        }
+
+        const request = indexedDB.open(DB_NAME, 1);
+
+        request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+            }
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error("Could not open screenshot storage."));
+    });
+
+    return dbPromise;
+}
+
+async function putScreenshot(id, blob) {
+    const db = await openDB();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(blob, String(id));
+
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error("Could not save screenshot."));
+        tx.onabort = () => reject(tx.error || new Error("Screenshot save was cancelled."));
+    });
+}
+
+async function getScreenshot(id) {
+    const db = await openDB();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const request = tx.objectStore(STORE_NAME).get(String(id));
+
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error || new Error("Could not load screenshot."));
+    });
+}
+
+async function deleteScreenshot(id) {
+    const db = await openDB();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(String(id));
+
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error("Could not delete screenshot."));
+    });
+}
+
+function showPreview(blob) {
+    const img = $("screenshotPreview");
+
+    if (img.dataset.objectUrl) {
+        URL.revokeObjectURL(img.dataset.objectUrl);
+    }
+
+    if (!blob) {
+        img.removeAttribute("src");
+        img.style.display = "none";
+        img.dataset.objectUrl = "";
+        return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    img.src = url;
+    img.dataset.objectUrl = url;
+    img.style.display = "block";
+}
+
+function resetForm() {
+    $("tradeForm").reset();
+    $("tradeId").value = "";
+    $("tradeDate").value = new Date().toISOString().slice(0, 10);
+
+    selectedScreenshot = null;
+    removeExistingScreenshot = false;
+
+    showPreview(null);
+
+    $("removeScreenshot").style.display = "none";
+    $("formTitle").textContent = "Add New Trade";
+    $("saveButton").textContent = "Save Trade";
+    $("cancelEdit").style.display = "none";
+}
+
+function refreshSymbolFilter() {
+    const select = $("filterSymbol");
+    const old = select.value;
+
+    const symbols = [...new Set(getTrades().map(t => t.symbol))].sort();
+
+    select.innerHTML = '<option value="">All symbols</option>' +
+        symbols.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+    select.value = symbols.includes(old) ? old : "";
+}
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+}
+
+function filteredTrades() {
+    const from = $("filterFrom").value;
+    const to = $("filterTo").value;
+    const symbol = $("filterSymbol").value;
+    const type = $("filterType").value;
+    const result = $("filterResult").value;
+    const strategy = $("filterStrategy").value.trim().toLowerCase();
+
+    return getTrades().filter(t => {
+        const p = pnlFor(t);
+
+        return (!from || t.tradeDate >= from) &&
+            (!to || t.tradeDate <= to) &&
+            (!symbol || t.symbol === symbol) &&
+            (!type || t.tradeType === type) &&
+            (!result ||
+                (result === "profit" && p > 0) ||
+                (result === "loss" && p < 0) ||
+                (result === "breakeven" && p === 0)
+            ) &&
+            (!strategy || (t.strategy || "").toLowerCase().includes(strategy));
+    }).sort((a, b) =>
+        String(b.tradeDate || "").localeCompare(String(a.tradeDate || "")) ||
+        (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)
+    );
+}
+
+function render() {
+    const trades = filteredTrades();
+    const wins = trades.filter(t => pnlFor(t) > 0).length;
+    const net = trades.reduce((sum, t) => sum + pnlFor(t), 0);
+
+    $("totalTrades").textContent = trades.length;
+    $("winningTrades").textContent = wins;
+    $("winRate").textContent = (trades.length ? wins / trades.length * 100 : 0).toFixed(1) + "%";
+    $("netPnl").textContent = (net < 0 ? "-" : "") + money(Math.abs(net));
+    $("netPnl").className = "metric";
+    const pnlCard = $("netPnl").closest(".card");
+    pnlCard.classList.remove("pnl-positive", "pnl-negative", "pnl-neutral");
+    pnlCard.classList.add(net > 0 ? "pnl-positive" : net < 0 ? "pnl-negative" : "pnl-neutral");
+
+    const tbody = $("tradeTable");
+
+    if (!trades.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="muted">No matching trades found.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = trades.map(t => {
+        const p = pnlFor(t);
+        const id = escapeHtml(t.id);
+
+        return `<tr>
+            <td>${escapeHtml(t.tradeDate)}</td>
+            <td>${escapeHtml(t.symbol)}</td>
+            <td>${escapeHtml(t.tradeType)}</td>
+            <td>${escapeHtml(t.quantity)}</td>
+            <td>${escapeHtml(t.entryPrice)}</td>
+            <td>${escapeHtml(t.exitPrice)}</td>
+            <td class="${p > 0 ? "profit" : p < 0 ? "loss" : ""}">${p < 0 ? "-" : ""}${money(Math.abs(p))}</td>
+            <td>${t.hasScreenshot ? "Yes" : "No"}</td>
+            <td>
+                <button class="small secondary" data-action="view" data-id="${id}">View</button>
+                <button class="small secondary" data-action="edit" data-id="${id}">Edit</button>
+                <button class="small danger" data-action="delete" data-id="${id}">Delete</button>
+            </td>
+        </tr>`;
+    }).join("");
+}
+
+function applyFilters() {
+    refreshSymbolFilter();
+    render();
+}
+
+async function editTrade(id) {
+    const trade = getTrades().find(t => String(t.id) === String(id));
+    if (!trade) return;
+
+    $("tradeId").value = trade.id;
+    $("tradeDate").value = trade.tradeDate;
+    $("symbol").value = trade.symbol;
+    $("tradeType").value = trade.tradeType;
+    $("quantity").value = trade.quantity;
+    $("entryPrice").value = trade.entryPrice;
+    $("exitPrice").value = trade.exitPrice;
+    $("strategy").value = trade.strategy || "";
+    $("notes").value = trade.notes || "";
+
+    selectedScreenshot = null;
+    removeExistingScreenshot = false;
+
+    try {
+        const blob = trade.hasScreenshot ? await getScreenshot(trade.id) : null;
+        showPreview(blob);
+    } catch (err) {
+        alert("Could not load the saved screenshot: " + err.message);
+        showPreview(null);
+    }
+
+    $("removeScreenshot").style.display = trade.hasScreenshot ? "inline-block" : "none";
+    $("formTitle").textContent = "Edit Trade";
+    $("saveButton").textContent = "Update Trade";
+    $("cancelEdit").style.display = "inline-block";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function viewTrade(id) {
+    const trade = getTrades().find(t => String(t.id) === String(id));
+    if (!trade) return;
+
+    currentViewedTrade = String(id);
+    $("detailsModal").style.display = "flex";
+
+    $("tradeDetails").innerHTML = `<div class="detail-grid">
+        <div class="detail"><b>Date</b>${escapeHtml(trade.tradeDate)}</div>
+        <div class="detail"><b>Symbol</b>${escapeHtml(trade.symbol)}</div>
+        <div class="detail"><b>Trade Type</b>${escapeHtml(trade.tradeType)}</div>
+        <div class="detail"><b>Quantity</b>${escapeHtml(trade.quantity)}</div>
+        <div class="detail"><b>Entry Price</b>${escapeHtml(trade.entryPrice)}</div>
+        <div class="detail"><b>Exit Price</b>${escapeHtml(trade.exitPrice)}</div>
+        <div class="detail"><b>Profit / Loss</b>
+            <span class="${pnlFor(trade) > 0 ? "profit" : pnlFor(trade) < 0 ? "loss" : ""}">
+                ${pnlFor(trade) < 0 ? "-" : ""}${money(Math.abs(pnlFor(trade)))}
+            </span>
+        </div>
+        <div class="detail"><b>Strategy</b>${escapeHtml(trade.strategy || "-")}</div>
+        <div class="detail" style="grid-column:1/-1"><b>Notes</b>${escapeHtml(trade.notes || "-").replace(/\n/g, "<br>")}</div>
+    </div>`;
+
+    $("detailScreenshot").style.display = "none";
+    $("screenshotTip").style.display = "none";
+    $("noScreenshot").style.display = "none";
+
+    if (!trade.hasScreenshot) {
+        $("noScreenshot").style.display = "block";
+        return;
+    }
+
+    try {
+        const blob = await getScreenshot(id);
+
+        if (currentViewedTrade !== String(id)) return;
+
+        if (blob) {
+            const img = $("detailScreenshot");
+
+            if (img.dataset.objectUrl) {
+                URL.revokeObjectURL(img.dataset.objectUrl);
+            }
+
+            const url = URL.createObjectURL(blob);
+            img.dataset.objectUrl = url;
+            img.src = url;
+            img.style.display = "block";
+
+            $("screenshotTip").style.display = "block";
+        } else {
+            $("noScreenshot").style.display = "block";
+        }
+    } catch (err) {
+        if (currentViewedTrade === String(id)) {
+            $("noScreenshot").textContent = "Could not load screenshot: " + err.message;
+            $("noScreenshot").style.display = "block";
+        }
+    }
+}
+
+function closeDetails() {
+    currentViewedTrade = null;
+    $("detailsModal").style.display = "none";
+
+    const img = $("detailScreenshot");
+
+    if (img.dataset.objectUrl) {
+        URL.revokeObjectURL(img.dataset.objectUrl);
+        img.dataset.objectUrl = "";
+    }
+
+    img.removeAttribute("src");
+}
+
+async function deleteTrade(id) {
+    const trade = getTrades().find(t => String(t.id) === String(id));
+    if (!trade) return;
+
+    if (!confirm("Delete this trade and its screenshot?")) return;
+
+    try {
+        if (trade.hasScreenshot) await deleteScreenshot(id);
+    } catch (err) {
+        alert("Could not delete screenshot: " + err.message);
+        return;
+    }
+
+    saveTrades(getTrades().filter(t => String(t.id) !== String(id)));
+    applyFilters();
+}
+
+
+/* BEGINNER TRADING RULES WINDOW */
+const rulesModal = $("rulesModal");
+$("openRulesButton").addEventListener("click", () => {
+    rulesModal.style.display = "flex";
+});
+$("closeRulesButton").addEventListener("click", () => {
+    rulesModal.style.display = "none";
+});
+rulesModal.addEventListener("click", event => {
+    if (event.target === rulesModal) rulesModal.style.display = "none";
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") rulesModal.style.display = "none";
+});
+
+/* LOGOUT BUTTON EVENT */
+const logoutButton = $("logoutButton");
+
+if (logoutButton) {
+    logoutButton.addEventListener("click", function(event) {
+        event.preventDefault();
+        logout();
+    });
+}
+
+/* SAVE OR UPDATE TRADE */
+$("tradeForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const id = $("tradeId").value ||
+        String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+
+    const old = getTrades().find(t => String(t.id) === String(id));
+
+    const trade = {
+        id,
+        tradeDate: $("tradeDate").value,
+        symbol: $("symbol").value,
+        tradeType: $("tradeType").value,
+        quantity: Number($("quantity").value),
+        entryPrice: Number($("entryPrice").value),
+        exitPrice: Number($("exitPrice").value),
+        strategy: $("strategy").value.trim(),
+        notes: $("notes").value.trim(),
+        createdAt: old?.createdAt || Date.now(),
+        hasScreenshot: selectedScreenshot
+            ? true
+            : (removeExistingScreenshot ? false : !!old?.hasScreenshot)
+    };
+
+    if (!trade.tradeDate || !trade.symbol ||
+        !Number.isFinite(trade.quantity) || trade.quantity <= 0 ||
+        !Number.isFinite(trade.entryPrice) || trade.entryPrice < 0 ||
+        !Number.isFinite(trade.exitPrice) || trade.exitPrice < 0) {
+        alert("Please enter valid trade details.");
+        return;
+    }
+
+    try {
+        if (selectedScreenshot) {
+            await putScreenshot(id, selectedScreenshot);
+        } else if (removeExistingScreenshot && old?.hasScreenshot) {
+            await deleteScreenshot(id);
+        }
+
+        const trades = getTrades();
+        const index = trades.findIndex(t => String(t.id) === String(id));
+
+        if (index >= 0) {
+            trades[index] = trade;
+        } else {
+            trades.push(trade);
+        }
+
+        saveTrades(trades);
+        resetForm();
+
+        try {
+            applyFilters();
+        } catch (renderError) {
+            console.error("Trade saved, but the history view could not refresh:", renderError);
+        }
+
+        alert("Trade saved successfully.");
+    } catch (err) {
+        alert("Could not save trade: " + err.message);
+    }
+});
+
+/* SCREENSHOT UPLOAD */
+$("screenshot").addEventListener("change", e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select an image file.");
+        e.target.value = "";
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        alert("Screenshot must be 10 MB or smaller.");
+        e.target.value = "";
+        return;
+    }
+
+    selectedScreenshot = file;
+    removeExistingScreenshot = false;
+
+    showPreview(file);
+    $("removeScreenshot").style.display = "inline-block";
+});
+
+$("removeScreenshot").addEventListener("click", () => {
+    selectedScreenshot = null;
+    removeExistingScreenshot = true;
+    $("screenshot").value = "";
+
+    showPreview(null);
+    $("removeScreenshot").style.display = "none";
+});
+
+$("cancelEdit").addEventListener("click", resetForm);
+
+/* FILTERS */
+["filterFrom", "filterTo", "filterSymbol", "filterType", "filterResult", "filterStrategy"].forEach(id => {
+    $(id).addEventListener("input", render);
+});
+
+$("clearFilters").addEventListener("click", () => {
+    ["filterFrom", "filterTo", "filterSymbol", "filterType", "filterResult", "filterStrategy"].forEach(id => {
+        $(id).value = "";
+    });
+
+    refreshSymbolFilter();
+    render();
+});
+
+/* TABLE ACTIONS */
+$("tradeTable").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+
+    const { action, id } = btn.dataset;
+
+    if (action === "view") viewTrade(id);
+    if (action === "edit") editTrade(id);
+    if (action === "delete") deleteTrade(id);
+});
+
+/* OPEN FULL-SIZE SCREENSHOT IN NEW TAB */
+$("detailScreenshot").addEventListener("click", () => {
+    const img = $("detailScreenshot");
+
+    if (img.dataset.objectUrl) {
+        window.open(img.dataset.objectUrl, "_blank", "noopener");
+    }
+});
+
+/* CLOSE DETAILS */
+$("closeModal").addEventListener("click", closeDetails);
+
+$("detailsModal").addEventListener("click", e => {
+    if (e.target === $("detailsModal")) closeDetails();
+});
+
+window.addEventListener("beforeunload", () => {
+    const a = $("screenshotPreview");
+    const b = $("detailScreenshot");
+
+    if (a.dataset.objectUrl) URL.revokeObjectURL(a.dataset.objectUrl);
+    if (b.dataset.objectUrl) URL.revokeObjectURL(b.dataset.objectUrl);
+});
+
+/* INITIALIZE APP */
+resetForm();
+refreshSymbolFilter();
+render();
+</script>
+</body>
+</html>

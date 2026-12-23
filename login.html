@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradePro | Login</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: white;
+    background: #070d19;
+}
+
+/* Background */
+.background {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 20%, #123b50 0%, transparent 35%),
+      radial-gradient(circle at 85% 80%, #17275d 0%, transparent 40%),
+      linear-gradient(135deg, #050914, #101c32, #07111f);
+    z-index: -2;
+}
+
+.chart {
+    position: fixed;
+    inset: 0;
+    opacity: 0.16;
+    z-index: -1;
+    display: flex;
+    align-items: end;
+    justify-content: space-around;
+    gap: 12px;
+    padding: 50px;
+}
+
+.candle {
+    width: 9px;
+    height: var(--h);
+    background: #00e5a0;
+    position: relative;
+    border-radius: 2px;
+    box-shadow: 0 0 15px #00e5a055;
+}
+
+.candle:nth-child(3n) {
+    background: #ff5470;
+}
+
+.candle::before {
+    content: "";
+    position: absolute;
+    width: 2px;
+    height: 140%;
+    background: inherit;
+    left: 50%;
+    top: -20%;
+    transform: translateX(-50%);
+}
+
+.glow {
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: .18;
+    background: #00d9a0;
+    top: -100px;
+    right: -100px;
+}
+
+/* Login card */
+.login-container {
+    width: 420px;
+    max-width: 92%;
+    padding: 42px 38px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 22px;
+    background: rgba(13, 25, 43, .78);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 25px 80px rgba(0,0,0,.5);
+    animation: appear .8s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.logo {
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #00e5a0, #00a9ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    color: #071321;
+    margin: 0 auto 20px;
+    box-shadow: 0 0 30px #00e5a055;
+}
+
+h1 {
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #9aaabe;
+    font-size: 13px;
+    margin-top: 9px;
+    margin-bottom: 32px;
+}
+
+label {
+    display: block;
+    color: #cbd5e1;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.input-group {
+    margin-bottom: 22px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 11px;
+    border: 1px solid #293a50;
+    background: rgba(4, 12, 25, .8);
+    color: white;
+    outline: none;
+    font-size: 14px;
+    transition: .3s;
+}
+
+.input-group input:focus {
+    border-color: #00dfa0;
+    box-shadow: 0 0 0 3px #00dfa01c;
+}
+
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 65px;
+}
+
+.toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #00dfa0;
+    cursor: pointer;
+    font-size: 12px;
+    user-select: none;
+}
+
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #aab8c9;
+    margin-bottom: 25px;
+}
+
+.options a {
+    color: #00dfa0;
+    text-decoration: none;
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(90deg, #00dfa0, #00b7d9);
+    color: #061421;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.login-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px #00dfa044;
+}
+
+.message {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+    color: #ff7185;
+    min-height: 18px;
+}
+
+.footer {
+    text-align: center;
+    color: #718198;
+    font-size: 11px;
+    margin-top: 28px;
+}
+
+.footer span {
+    color: #00dfa0;
+}
+
+@media(max-width: 480px) {
+    .login-container {
+        padding: 32px 24px;
+    }
+    h1 {
+        font-size: 24px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+<div class="glow"></div>
+
+<div class="chart" id="chart"></div>
+
+<div class="login-container">
+
+    <div class="logo">↗</div>
+
+    <h1>TRADEPRO</h1>
+    <p class="subtitle">Your Trading Journey Starts Here</p>
+
+    <form id="loginForm">
+
+        <div class="input-group">
+            <label>USERNAME</label>
+            <input type="text" id="username"
+                   placeholder="Enter your username" required>
+        </div>
+
+        <div class="input-group">
+            <label>PASSWORD</label>
+            <div class="password-box">
+                <input type="password" id="password"
+                       placeholder="Enter your password" required>
+                <span class="toggle" id="togglePassword">SHOW</span>
+            </div>
+        </div>
+
+        <div class="options">
+            <label class="remember">
+                <input type="checkbox" id="remember">
+                Remember me
+            </label>
+            <a href="#" id="forgotPassword">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="login-btn">
+            SIGN IN →
+        </button>
+
+        <p class="message" id="message"></p>
+
+    </form>
+
+    <div class="footer">
+        © 2027 <span>TRADEPRO</span> · Trade Smart. Trade Better.
+    </div>
+
+</div>
+
+<script>
+// Decorative trading candles
+const chart = document.getElementById("chart");
+
+for (let i = 0; i < 55; i++) {
+    const candle = document.createElement("div");
+    candle.className = "candle";
+    candle.style.setProperty(
+        "--h", (40 + Math.random() * 240) + "px"
+    );
+    chart.appendChild(candle);
+}
+
+// Show / hide password
+document.getElementById("togglePassword").addEventListener("click", function() {
+    const password = document.getElementById("password");
+
+    if (password.type === "password") {
+        password.type = "text";
+        this.textContent = "HIDE";
+    } else {
+        password.type = "password";
+        this.textContent = "SHOW";
+    }
+});
+
+// Demo login
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("message");
+
+    // Demo credentials - change these for testing
+    if (username === "admin" && password === "admin123") {
+        message.style.color = "#00dfa0";
+        message.textContent = "Login successful!";
+
+        // Change this to your actual dashboard file
+        setTimeout(() => {
+            window.location.href = "trading_journal_updated.html";
+        }, 700);
+
+    } else {
+        message.style.color = "#ff7185";
+        message.textContent = "Invalid username or password.";
+    }
+});
+
+// Demo forgot password
+document.getElementById("forgotPassword").addEventListener("click", function(e) {
+    e.preventDefault();
+    alert("Please contact your administrator to reset your password.");
+});
+</script>
+
+</body>
+</html>
